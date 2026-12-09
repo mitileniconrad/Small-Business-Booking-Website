@@ -1049,31 +1049,33 @@ nameInput.addEventListener("input", () => (nameError.hidden = true));
 const LOCATION_KEY = "bookingLocation";
 const LOCATION_SKIPPED = "__skipped__"; //IF skipped
 
-//Map PINs location allocated and the pin put on a y and x axis postion
-
+// Real coordinates for each city (latitude, longitude)
 const MAP_PINS = [
-  { name: "Pretoria",          x: 52.8, y: 38.4 },
-  { name: "Cullinan",          x: 63.2, y: 35.6 },
-  { name: "Bronkhorstspruit",  x: 71.1, y: 40.7 },
-  { name: "Midrand",           x: 49.1, y: 48.0 },
-  { name: "Sandton",           x: 46.7, y: 52.2 },
-  { name: "Krugersdorp",       x: 36.5, y: 51.3 },
-  { name: "Johannesburg",      x: 46.3, y: 55.9 },
-  { name: "Soweto",            x: 39.6, y: 58.3 },
-  { name: "Benoni",            x: 56.1, y: 55.3 },
-  { name: "Alberton",          x: 49.0, y: 58.3 },
-  { name: "Vereeniging",       x: 42.0, y: 73.9 }
+  { name: "Pretoria",          lat: -25.7479, lng: 28.2293 },
+  { name: "Cullinan",          lat: -25.6772, lng: 28.5189 },
+  { name: "Bronkhorstspruit",  lat: -25.8103, lng: 28.7452 },
+  { name: "Midrand",           lat: -25.9992, lng: 28.1263 },
+  { name: "Sandton",           lat: -26.1076, lng: 28.0567 },
+  { name: "Krugersdorp",       lat: -26.1002, lng: 27.7742 },
+  { name: "Johannesburg",      lat: -26.2041, lng: 28.0473 },
+  { name: "Soweto",            lat: -26.2678, lng: 27.8585 },
+  { name: "Benoni",            lat: -26.1885, lng: 28.3208 },
+  { name: "Alberton",          lat: -26.2670, lng: 28.1220 },
+  { name: "Vereeniging",       lat: -26.6731, lng: 27.9261 }
 ];
-const locCities = document.getElementById("loc-cities");   //row of city buttons under the map
 
 const mapEl = document.getElementById("map");
+const locSearch = document.getElementById("loc-search");
+const locResults = document.getElementById("loc-results");
 const locChosen = document.getElementById("loc-chosen");
 const locContinue = document.getElementById("loc-continue");
-const homeLocationBtn = document.getElementById("home-location");   
+const homeLocationBtn = document.getElementById("home-location");
 const homeClearBtn = document.getElementById("home-clear");
 
 let pickedLocation = "";            //pin currently selected on the map
 let locationNext = "screen-home";    //where Continue or Skip will lead to
+let leafletMap = null;               //created the first time the page opens
+const mapMarkers = new Map();        //city name -> Leaflet marker
 
 // null = never answered, LOCATION_SKIPPED = skipped, otherwise a real area will be displayed
 function getStoredLocation() {
@@ -1094,65 +1096,144 @@ function renderLocation() {
 
 function clearLocationFilter() {
   storeLocation(LOCATION_SKIPPED);   // same as "Show all areas"
-  selectPin("");                     // un-highlight the map pin and city chip
+  selectPin("");                     // un-highlight the map pin
   renderLocation();
   toast("Location filter cleared");
 }
 
 homeClearBtn.addEventListener("click", clearLocationFilter);
 
-function selectPin(name) {
-  pickedLocation = name;
-  mapEl.querySelectorAll(".map-pin").forEach(p => {
-    const on = p.dataset.name === name;
-    p.classList.toggle("selected", on);
-    p.setAttribute("aria-pressed", String(on));
+// ---- Map pins (teardrop markers, like Google / Apple Maps) ----
+function pinIcon(selected) {
+  return L.divIcon({
+    className: "gm-pin" + (selected ? " selected" : ""),
+    html: '<span class="gm-bubble">Set location</span><span class="gm-drop"></span>',
+    iconSize: [30, 32],
+    iconAnchor: [15, 30]    // the tip of the pin sits on the city
   });
-  locCities.querySelectorAll(".chip").forEach(c => {
-    const on = c.dataset.name === name;
-    c.classList.toggle("active", on);
-    c.setAttribute("aria-pressed", String(on));
-    if (on) c.scrollIntoView({ inline: "center", block: "nearest" });
-  });
-  locChosen.textContent = name ? "Selected: " + name : "No location selected";
-  locContinue.disabled = !name;
 }
 
-MAP_PINS.forEach(pin => {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "map-pin";
-  btn.dataset.name = pin.name;
-  btn.style.left = pin.x + "%";
-  btn.style.top = pin.y + "%";
-  btn.setAttribute("aria-pressed", "false");
-  btn.setAttribute("aria-label", pin.name);
+function initMap() {
+  if (leafletMap) return true;
+  if (typeof L === "undefined") {   // the map library did not load (offline?)
+    locChosen.textContent = "The map could not load. Check your connection.";
+    return false;
+  }
 
-  const dot = document.createElement("span");
-  dot.className = "dot";
-  const label = document.createElement("span");
-  label.className = "tag-label";
-  label.textContent = pin.name;
+  leafletMap = L.map(mapEl, { zoomControl: false, minZoom: 7, maxZoom: 17 });
+  leafletMap.attributionControl.setPrefix(false);
+  L.control.zoom({ position: "bottomright" }).addTo(leafletMap);
 
-  btn.append(dot, label);
-  btn.addEventListener("click", () => selectPin(pin.name));
-  mapEl.append(btn);
+  // OpenStreetMap tiles (no API key needed). The "map-tiles-dark" class darkens them to match the app.
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    className: "map-tiles-dark",
+    attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors"
+  }).addTo(leafletMap);
 
-  const chip = document.createElement("button");
-  chip.type = "button";
-  chip.className = "chip";
-  chip.dataset.name = pin.name;
-  chip.textContent = pin.name;
-  chip.setAttribute("aria-pressed", "false");
-  chip.addEventListener("click", () => selectPin(pin.name));
-  locCities.append(chip);
+  MAP_PINS.forEach(pin => {
+    const marker = L.marker([pin.lat, pin.lng], {
+      icon: pinIcon(false),
+      title: pin.name,
+      alt: pin.name
+    }).addTo(leafletMap);
+
+    marker.on("click", e => {
+      const t = e.originalEvent && e.originalEvent.target;
+      // tapping the "Set location" bubble on the selected pin confirms it
+      if (pickedLocation === pin.name && t && t.closest && t.closest(".gm-bubble")) {
+        locContinue.click();
+        return;
+      }
+      selectPin(pin.name, true);
+    });
+    mapMarkers.set(pin.name, marker);
+  });
+
+  return true;
+}
+
+function showAllPins() {
+  if (!leafletMap) return;
+  leafletMap.fitBounds(L.latLngBounds(MAP_PINS.map(p => [p.lat, p.lng])), { padding: [40, 40] });
+}
+
+function selectPin(name, fly) {
+  pickedLocation = name;
+  mapMarkers.forEach((marker, city) => {
+    const on = city === name;
+    marker.setIcon(pinIcon(on));
+    marker.setZIndexOffset(on ? 1000 : 0);
+  });
+  locSearch.value = name ? name + ", Gauteng" : "";
+  locChosen.textContent = name ? "Selected: " + name : "No location selected";
+  locContinue.disabled = !name;
+  hideResults();
+
+  if (name && fly && leafletMap) {
+    const pin = MAP_PINS.find(p => p.name === name);
+    leafletMap.flyTo([pin.lat, pin.lng], Math.max(leafletMap.getZoom(), 10), { duration: 0.6 });
+  }
+}
+
+// ---- Search box with suggestions ----
+function hideResults() {
+  locResults.hidden = true;
+  locResults.replaceChildren();
+}
+
+function showResults(query) {
+  const term = query.trim().toLowerCase();
+  const matches = MAP_PINS.filter(p => p.name.toLowerCase().includes(term));
+  if (!matches.length) {
+    const none = document.createElement("p");
+    none.className = "loc-none";
+    none.textContent = "No matching city";
+    locResults.replaceChildren(none);
+    locResults.hidden = false;
+    return;
+  }
+  locResults.replaceChildren(...matches.map(p => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "loc-result";
+    item.textContent = p.name + ", Gauteng";
+    item.addEventListener("click", () => selectPin(p.name, true));
+    return item;
+  }));
+  locResults.hidden = false;
+}
+
+locSearch.addEventListener("focus", () => { locSearch.select(); showResults(""); });
+locSearch.addEventListener("input", () => showResults(locSearch.value));
+locSearch.addEventListener("blur", () => setTimeout(hideResults, 150));
+locSearch.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const first = locResults.querySelector(".loc-result");
+    if (first) first.click();
+  }
 });
 
 function openLocation(next) {
   locationNext = next;
   const current = getStoredLocation();
-  selectPin(current && current !== LOCATION_SKIPPED ? current : "");
+  const chosen = current && current !== LOCATION_SKIPPED ? current : "";
+
   show("screen-location");
+  const ok = initMap();           // after show(), so the map box has a size
+  selectPin(chosen, false);
+
+  if (ok) {
+    leafletMap.invalidateSize();
+    if (chosen) {
+      const pin = MAP_PINS.find(p => p.name === chosen);
+      leafletMap.setView([pin.lat, pin.lng], 10);
+    } else {
+      showAllPins();
+    }
+    setTimeout(() => leafletMap.invalidateSize(), 350);   // after the screen's fade-in
+  }
 }
 
 locContinue.addEventListener("click", () => {
@@ -1178,7 +1259,7 @@ document.getElementById("get-started").addEventListener("click", () => {
    //always show the map and select location page after Get Started
 });
 
-// Profile page is opened from the user icon on the home screen, lets the user change their name
+// Profile page is opened from the user icon on the home screen,and lets the user change their name
 
 const profileForm = document.getElementById("profile-form");
 const profileInput = document.getElementById("profile-name-input");
@@ -1243,4 +1324,3 @@ if (savedName) {
 
 
 loadBusinesses();
-

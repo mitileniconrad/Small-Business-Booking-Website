@@ -2040,3 +2040,162 @@ font-size: 12px;
 .search input:focus-visible {
   outline: none;
 }
+
+/* =====================================================================
+   Location picker: real map (Leaflet) inside a card
+   ===================================================================== */
+.loc-wrap > p.loc-chosen { color: var(--text); }
+
+.loc-card {
+  flex: 1 0 auto;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 28px;
+  background: var(--surface);
+  border: 1px solid var(--surface-2);
+}
+.loc-card h1 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+/* Search field */
+.loc-search-wrap { position: relative; flex: none; z-index: 5; }
+.loc-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  height: 46px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 2px solid transparent;
+  color: var(--muted);
+  transition: border-color .15s;
+}
+.loc-search:focus-within { border-color: var(--accent); }
+.loc-search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+}
+.loc-search input::placeholder { color: var(--muted); }
+.loc-search .ico { width: 18px; height: 18px; flex: none; }
+
+.loc-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  box-shadow: 0 12px 32px #000a;
+}
+.loc-result {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.loc-result:hover,
+.loc-result:focus-visible { background: var(--surface); }
+.loc-none { padding: 11px 12px; font-size: 14px; color: var(--muted); }
+
+/* The map itself */
+.loc-map {
+  position: relative;
+  isolation: isolate;          /* keeps the map's layers below the dropdown and toast */
+  flex: 1;
+  min-height: 240px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0d0f13;
+}
+.loc-map.leaflet-container { font-family: var(--font); }
+.leaflet-container img.leaflet-tile,
+.leaflet-container .leaflet-marker-icon { max-width: none !important; max-height: none !important; }
+
+.loc-map .leaflet-control-attribution {
+  background: #0d0f13b3;
+  color: var(--muted);
+  font-size: 9px;
+}
+.loc-map .leaflet-control-attribution a { color: var(--muted); }
+.loc-map .leaflet-bar { border: 0; box-shadow: 0 4px 14px #0008; }
+.loc-map .leaflet-bar a {
+  background: var(--surface);
+  color: var(--text);
+  border-bottom-color: var(--surface-2);
+}
+.loc-map .leaflet-bar a:hover { background: var(--surface-2); }
+
+/* Teardrop pin + "Set location" bubble */
+.gm-pin { background: none; border: 0; }
+.gm-drop {
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #8a93a3;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 10px #0009;
+  transition: background .15s;
+}
+.gm-drop::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: #fff;
+}
+.gm-pin.selected .gm-drop { background: var(--accent); }
+
+.gm-bubble {
+  display: none;
+  position: absolute;
+  bottom: 38px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 12px #0008;
+}
+.gm-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #fff;
+}
+.gm-pin.selected .gm-bubble { display: block; }
+
+/* Turns the normal OpenStreetMap tiles into a dark map */
+
+.map-tiles-dark {
+  filter: invert(1) hue-rotate(200deg) brightness(.9) contrast(.95) saturate(.6);
+}

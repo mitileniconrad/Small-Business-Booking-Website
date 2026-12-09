@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -29,29 +30,27 @@
     <!-- Page 1b: Select location (can be skipped) -->
     <section class="screen" id="screen-location" aria-label="Select your location">
       <div class="loc-wrap">
-        <h1>Select your location</h1>
-        <p>Tap a city on the map of Gauteng to see businesses there, or show all areas.</p>
+        <div class="loc-card">
+          <h1>Select your location</h1>
 
- <div class="map-area">
-  <div class="map" id="map">
-    <img class="map-img" src="assets/images/Items/gauteng-map.svg" alt="Map of Gauteng">
-  </div>
-</div>
+          <div class="loc-search-wrap">
+            <label class="loc-search">
+              <input type="search" id="loc-search" placeholder="Search Gauteng cities" autocomplete="off" aria-label="Search cities">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </label>
+            <div class="loc-results" id="loc-results" hidden></div>
+          </div>
 
-        <div class="loc-cities" id="loc-cities" aria-label="Cities"></div>
+          <!-- Real, interactive map (Leaflet) is drawn into this box -->
+          <div class="loc-map" id="map" aria-label="Map of Gauteng"></div>
+        </div>
 
-      <p class="loc-chosen" id="loc-chosen" role="status">No location selected</p>
-      <div class="loc-actions">
-        <button type="button" class="btn-primary" id="loc-continue" disabled>Continue</button>
-        <button type="button" class="btn-skip" id="loc-skip">Skip</button>
+        <p class="loc-chosen" id="loc-chosen" role="status">No location selected</p>
+        <div class="loc-actions">
+          <button type="button" class="btn-primary" id="loc-continue" disabled>Continue</button>
+          <button type="button" class="btn-skip" id="loc-skip">Skip</button>
+        </div>
       </div>
-    </div>   <!-- closes loc-wrap -->
-  </section>
-
-
-
-
-  
     </section>
 
     <!-- Page 2: Welcome -->
@@ -271,6 +270,7 @@
     </div>
 
     <!-- Email modal (demo: nothing is actually sent) -->
+     
     <div class="modal" id="email-modal" role="dialog" aria-modal="true" aria-labelledby="email-modal-title" hidden>
       <form class="modal-card" id="email-form" novalidate>
         <h3 id="email-modal-title">Email business</h3>
@@ -291,6 +291,7 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script src="js/script.js"></script>
 </body>
 </html>
