@@ -1252,6 +1252,9 @@ document.getElementById("loc-skip").addEventListener("click", () => {
 
 homeLocationBtn.addEventListener("click", () => openLocation("screen-home"));
 
+// Nav Location: same as the "Set your location" link on the home screen
+document.getElementById("nav-location").addEventListener("click", () => openLocation("screen-home"));
+
 // Welcome page to Get Started: ask for a location first (once), then the businesses will be displayed
 document.getElementById("get-started").addEventListener("click", () => {
   openLocation("screen-home");  
