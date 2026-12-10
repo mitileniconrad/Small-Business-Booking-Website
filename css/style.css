@@ -2023,7 +2023,7 @@ font-size: 12px;
   font-size: 15px;
 }
 
-/* ---- Inputs: rounded blue focus ring that follows the box ---- */
+/* -------- Inputs: rounded blue focus ring -------- */
 .name-field,
 .search {
   border: 3px solid transparent;
@@ -2041,9 +2041,9 @@ font-size: 12px;
   outline: none;
 }
 
-/* =====================================================================
-   Location picker: real map (Leaflet) inside a card
-   ===================================================================== */
+/* ================================   Location picker: Leaflet map  inside a card  ============================================ */
+
+
 .loc-wrap > p.loc-chosen { color: var(--text); }
 
 .loc-card {
@@ -2194,8 +2194,51 @@ font-size: 12px;
 }
 .gm-pin.selected .gm-bubble { display: block; }
 
-/* Turns the normal OpenStreetMap tiles into a dark map */
-
+/* Turn the normal OpenStreetMap tiles into a dark map */
 .map-tiles-dark {
   filter: invert(1) hue-rotate(200deg) brightness(.9) contrast(.95) saturate(.6);
 }
+
+
+html { background: var(--bg); }
+body { min-height: 100dvh; }
+
+@media (max-width: 500px) {
+  body {
+    display: block;
+    background: var(--bg);
+  }
+  .Page-One {
+    width: 100%;
+    height: 100dvh;
+  }
+}
+
+
+/* =========================  Business details: Location section display ======================================  */
+ 
+
+.detail-map {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  height: 180px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0d0f13;
+}
+.detail-map[hidden] { display: none; }
+.detail-map.leaflet-container { font-family: var(--font); }
+.detail-map .leaflet-control-attribution { background: #0d0f13b3; color: var(--muted); font-size: 9px; }
+.detail-map .leaflet-control-attribution a { color: var(--muted); }
+
+.detail-directions {
+  align-self: flex-start;
+  display: inline-block;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.detail-directions:hover { text-decoration: underline; }
+.detail-directions[hidden] { display: none; }

@@ -245,11 +245,57 @@ syncDetailButtons();  //reflect whether this business is already a favourite / s
 syncEmailButton(b);   //point the email button at this business
 
 show("screen-detail"); //show the detail page 
+renderDetailLocation(b); //city, small map and directions link (after show, so the map has a size)
 
 }
  
 
  
+
+// ---- Location section on the business details page ----
+let detailMap = null;
+let detailMarker = null;
+
+function renderDetailLocation(b) {
+  const textEl = document.getElementById("detail-location");
+  const mapBox = document.getElementById("detail-map");
+  const link = document.getElementById("detail-directions");
+  const pin = MAP_PINS.find(p => p.name === b.location);
+
+  textEl.textContent = b.location ? b.location + ", Gauteng, South Africa" : "Location not available";
+  mapBox.hidden = link.hidden = !pin;     // no known coordinates: show the text only
+  if (!pin) return;
+
+  link.href = "https://www.google.com/maps/search/?api=1&query=" + pin.lat + "," + pin.lng;
+
+  if (typeof L === "undefined") { mapBox.hidden = true; return; }   // map library did not load
+
+  if (!detailMap) {
+    detailMap = L.map(mapBox, {
+      zoomControl: false,
+      dragging: false,           // a small preview: scrolling the page must not move the map
+      touchZoom: false,
+      scrollWheelZoom: false,
+      doubleClickZoom: false,
+      boxZoom: false,
+      keyboard: false
+    });
+    detailMap.attributionControl.setPrefix(false);
+    addBaseTiles(detailMap);
+  }
+
+  detailMap.setView([pin.lat, pin.lng], 11);
+  if (detailMarker) detailMarker.remove();
+  detailMarker = L.marker([pin.lat, pin.lng], {
+    icon: L.divIcon({ className: "gm-pin selected", html: '<span class="gm-drop"></span>', iconSize: [30, 32], iconAnchor: [15, 30] }),
+    interactive: false,
+    keyboard: false
+  }).addTo(detailMap);
+
+  detailMap.invalidateSize();
+  setTimeout(() => { detailMap.invalidateSize(); detailMap.setView([pin.lat, pin.lng], 11); }, 350);   // after the screen's fade-in
+}
+
 
 const emailBtn = document.getElementById("email-btn");
 const emailModal = document.getElementById("email-modal");
@@ -1113,6 +1159,15 @@ function pinIcon(selected) {
   });
 }
 
+// OpenStreetMap tiles (no API key needed). The "map-tiles-dark" class darkens them to match the app.
+function addBaseTiles(map) {
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    className: "map-tiles-dark",
+    attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors"
+  }).addTo(map);
+}
+
 function initMap() {
   if (leafletMap) return true;
   if (typeof L === "undefined") {   // the map library did not load (offline?)
@@ -1124,12 +1179,7 @@ function initMap() {
   leafletMap.attributionControl.setPrefix(false);
   L.control.zoom({ position: "bottomright" }).addTo(leafletMap);
 
-  // OpenStreetMap tiles (no API key needed). The "map-tiles-dark" class darkens them to match the app.
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    className: "map-tiles-dark",
-    attribution: "&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors"
-  }).addTo(leafletMap);
+  addBaseTiles(leafletMap);
 
   MAP_PINS.forEach(pin => {
     const marker = L.marker([pin.lat, pin.lng], {
