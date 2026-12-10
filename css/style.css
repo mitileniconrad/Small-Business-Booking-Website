@@ -2242,3 +2242,99 @@ body { min-height: 100dvh; }
 }
 .detail-directions:hover { text-decoration: underline; }
 .detail-directions[hidden] { display: none; }
+
+/* =====================================================================
+   Mobile fix: remove the grey bands above and below the app.
+   The body used 100vh (the tallest the phone can be, toolbars hidden) while
+   the app uses 100dvh (what is really visible), so the grey body showed
+   around the centred app. Now both use dvh and the phone background matches.
+   ===================================================================== */
+html { background: var(--bg); }
+body { min-height: 100dvh; }
+
+@media (max-width: 500px) {
+  body {
+    display: block;
+    background: var(--bg);
+  }
+  .Page-One {
+    width: 100%;
+    height: 100dvh;
+  }
+}
+
+/* =====================================================================
+   Bottom nav "island": darker, rounder, and animated
+   ===================================================================== */
+:root { --island: #07080b; --island-pill: #1b1f27; }
+
+.bottom-nav {
+  --n: 7;                         /* number of buttons (set by script) */
+  --i: 0;                         /* index of the active button (set by script) */
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  align-items: center;
+  padding: 8px;
+  background: var(--island);
+  border-radius: 36px;
+  border: 1px solid #ffffff14;
+  box-shadow: 0 14px 34px #000c, 0 2px 0 #ffffff0a inset;
+}
+
+/* Sliding highlight that glides to the active button */
+.nav-indicator {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: calc((100% - 16px) / var(--n));
+  height: 48px;
+  display: grid;
+  place-items: center;
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform .45s cubic-bezier(.34, 1.4, .64, 1);   /* slight spring */
+  pointer-events: none;
+  z-index: 0;
+}
+.nav-indicator::before {
+  content: "";
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  background: var(--island-pill);
+  box-shadow: 0 0 0 1px #ffffff12, 0 6px 16px #0009;
+}
+
+.bottom-nav .nav-btn {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  border-radius: 24px;
+  transition: transform .18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.bottom-nav .nav-btn.active { background: transparent; }   /* the sliding highlight replaces it */
+.bottom-nav .nav-btn:active { transform: scale(.86); }      /* press feedback */
+.bottom-nav .nav-btn .ico { transition: transform .25s ease, opacity .25s ease; }
+.bottom-nav .nav-btn.active .ico { animation: nav-pop .45s cubic-bezier(.34, 1.56, .64, 1); }
+
+@keyframes nav-pop {
+  0%   { transform: scale(.7) translateY(4px); }
+  60%  { transform: scale(1.2) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* The island floats up when the home screen opens */
+.screen.active .bottom-nav { animation: island-in .55s cubic-bezier(.34, 1.4, .64, 1) both; }
+@keyframes island-in {
+  from { opacity: 0; transform: translateY(24px) scale(.92); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-indicator,
+  .bottom-nav .nav-btn,
+  .bottom-nav .nav-btn .ico { transition: none; }
+  .bottom-nav .nav-btn.active .ico,
+  .screen.active .bottom-nav { animation: none; }
+}

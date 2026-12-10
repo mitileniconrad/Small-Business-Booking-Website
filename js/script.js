@@ -66,9 +66,7 @@ document.querySelectorAll(".nav-btn").forEach( btn =>
 
     document.querySelectorAll(".nav-btn").forEach(b  => {
       const active = b  === lit;
-      b.classList.toggle("active", active);
-      if (!b.dataset.icon) return;   //the search button keeps its own icon file
-      b.querySelector("img").src =  `${ICON_PATH}${active ? "blue" : "grey"}/${b.dataset.icon}.svg`; //load the image for the nav based on its color
+      b.classList.toggle("active", active);   //every nav icon is white; the sliding highlight shows which one is active
        });
      })
 );
@@ -1377,3 +1375,23 @@ if (savedName) {
 
 
 loadBusinesses();
+
+
+
+// ---- Bottom nav island: sliding highlight that follows the active button ----
+const bottomNav = document.querySelector(".bottom-nav");
+const navButtons = [...bottomNav.querySelectorAll(".nav-btn")];
+const navIndicator = document.createElement("span");
+navIndicator.className = "nav-indicator";
+navIndicator.setAttribute("aria-hidden", "true");
+bottomNav.prepend(navIndicator);
+bottomNav.style.setProperty("--n", navButtons.length);
+
+function moveNavIndicator() {
+  const index = navButtons.findIndex(b => b.classList.contains("active"));
+  bottomNav.style.setProperty("--i", Math.max(index, 0));
+}
+
+// Any time a button gains or loses "active" (clicks, or code that clicks for us), slide the highlight
+new MutationObserver(moveNavIndicator).observe(bottomNav, { subtree: true, attributes: true, attributeFilter: ["class"] });
+moveNavIndicator();
