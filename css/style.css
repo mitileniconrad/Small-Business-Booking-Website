@@ -2243,12 +2243,7 @@ body { min-height: 100dvh; }
 .detail-directions:hover { text-decoration: underline; }
 .detail-directions[hidden] { display: none; }
 
-/* =====================================================================
-   Mobile fix: remove the grey bands above and below the app.
-   The body used 100vh (the tallest the phone can be, toolbars hidden) while
-   the app uses 100dvh (what is really visible), so the grey body showed
-   around the centred app. Now both use dvh and the phone background matches.
-   ===================================================================== */
+
 html { background: var(--bg); }
 body { min-height: 100dvh; }
 
@@ -2325,6 +2320,7 @@ body { min-height: 100dvh; }
 }
 
 /* The island floats up when the home screen opens */
+
 .screen.active .bottom-nav { animation: island-in .55s cubic-bezier(.34, 1.4, .64, 1) both; }
 @keyframes island-in {
   from { opacity: 0; transform: translateY(24px) scale(.92); }
@@ -2332,9 +2328,32 @@ body { min-height: 100dvh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .nav-indicator,
   .bottom-nav .nav-btn,
   .bottom-nav .nav-btn .ico { transition: none; }
   .bottom-nav .nav-btn.active .ico,
   .screen.active .bottom-nav { animation: none; }
+}
+
+/* Location screen: keep Continue and Skip compact instead of stretching across the row */
+
+.loc-wrap .loc-actions {
+
+  justify-content: center;
+}
+.loc-wrap .loc-actions .btn-primary {
+
+  flex: 0 1 190px;
+}
+.loc-wrap .loc-actions .btn-skip {
+
+  flex: 0 1 100px;
+}
+
+/* Bottom nav island: narrower on tablet and desktop */
+@media (min-width: 600px) {
+  .bottom-nav {
+    width: min(380px, calc(100% - 28px));
+  }
 }
