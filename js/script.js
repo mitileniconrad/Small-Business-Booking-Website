@@ -1303,12 +1303,17 @@ homeLocationBtn.addEventListener("click", () => openLocation("screen-home"));
 // Nav Location: same as the "Set your location" link on the home screen
 document.getElementById("nav-location").addEventListener("click", () => openLocation("screen-home"));
 
-// Welcome page to Get Started: ask for a location first (once), then the businesses will be displayed
+// Welcome page to Get Started: ask for a location only the first time.
+// Once a location has been chosen (or skipped) it is remembered, so go straight to the businesses.
 document.getElementById("get-started").addEventListener("click", () => {
-  openLocation("screen-home");  
-
-   //always show the map and select location page after Get Started
+  if (getStoredLocation()) {
+    renderLocation();
+    show("screen-home");
+  } else {
+    openLocation("screen-home");
+  }
 });
+
 
 // Profile page is opened from the user icon on the home screen,and lets the user change their name
 
@@ -1361,10 +1366,10 @@ if (savedName) {
 
   renderName(savedName);
   renderLocation();
-  show("screen-welcome");
+  // Returning user who already answered the location question: pick up where they left off (the businesses)
+  show(getStoredLocation() ? "screen-home" : "screen-welcome");
 
-}
- else
+} else
    {
   show("screen-name");
   nameInput.focus();
